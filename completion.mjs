@@ -1,22 +1,12 @@
-export function completion(s){
- const term=Number(s.current)
- const tasks=[]
- function add(label,done,page='My profile',sem){
-  tasks.push({label,done:!!done,page,sem})
- }
- for(const [key,label] of Object.entries({phone:'Phone number',dob:'Date of birth',address:'Address',guardian:'Parent or guardian',contact:'Guardian phone',interests:'Career interests'})){
-  add(label,String(s[key]??'').trim())
- }
- for(let i=1;i<=term;i++){
-  const result=s.grades.find(g=>g.sem===i)
-  if(i===term&&!result)continue
-  const revise=result?.status==='Revise'
-  add((revise?'Revise results':'Results')+' · Semester '+i,!revise&&result?.rows?.length,'Academics',i)
- }
- add('Mentoring meeting',s.meetings.some(m=>['Requested','Scheduled','Present'].includes(m.status)),'Mentoring')
- for(const e of s.entries){
-  if(e.status==='Revise')add('Revise '+e.cat+' · '+e.title,false,e.cat)
- }
- const count=tasks.filter(t=>t.done).length
- return {tasks,count,percent:count===tasks.length?100:Math.min(99,Math.round(100*count/tasks.length)),next:tasks.find(t=>!t.done)}
+import {completion} from './functions/score.mjs'
+export {completion}
+
+export function department(students){
+ const active=students.filter(s=>s.active!==false)
+ const scores=active.map(s=>completion(s).percent)
+ return {total:scores.length,scored:scores.length,points:scores.reduce((sum,n)=>sum+n,0),finished:scores.filter(n=>n===100).length}
+}
+export function meanScore({points,total,scored,finished}){
+ if(!total||scored!==total||finished>total)return null
+ return finished===total?100:Math.min(99.9,Math.round(points*10/total)/10)
 }

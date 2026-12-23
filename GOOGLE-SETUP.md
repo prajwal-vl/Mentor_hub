@@ -68,6 +68,31 @@ Start the configured build locally from the same folder in a second terminal.
 
 Open http://localhost:8203. If a mentor query requests an index, use the Firestore error link to create the requested index on the students collection. Test two students, two mentors, an unassigned user, a suspended user and the administrator. Verify cross-student reads, grade verification, faculty edits, admin-only notice writes and direct requests outside the UI are denied as appropriate. Test two devices editing the same record. Reassign a student and verify the old mentor loses future reads. Check existing copies and browser sessions separately.
 
+## Enable the department completion report
+
+Mentors open **My mentees** for each assigned student's percentage and pending checklist. Open a task to view its section. A pending mentor review counts as submitted until a revision is requested. Use Refresh after a student makes changes.
+
+Administrators open **Allotments → Department completion**. This card averages each active student's displayed percentage with equal weight. It includes zero scores, ignores suspended accounts, and covers all pages regardless of the search filter. The up-to-date count is the number at 100%. Use Refresh scores after records change. Firestore triggers are asynchronous, so recent changes can take time to appear. The report withholds an average when the score count differs from the active roster count.
+
+### Set up the managed functions before importing students
+
+This addition uses [Firebase Functions](https://firebase.google.com/docs/functions/get-started) and [Firestore events](https://firebase.google.com/docs/functions/firestore-events). Deployment requires the Blaze plan and linked billing. Obtain university approval and set budget alerts before enabling it. There are no additional .env fields. Without this step the live mentor checklist works but the department summary will lack scores. The public preview computes the same report in memory.
+
+1. Confirm the three triggers in functions/index.mjs use the approved region. The default is asia-south1 (Mumbai). For a different database location, select a compatible region with IT before deployment.
+2. Run the production build and publish the updated Firestore rules as above. The admin can count up to 10,001 roster rows to enforce the report's 10,000-student cap. Mentors remain limited to their own active assignments.
+3. From the repository root install the functions dependencies with Node 22 and deploy to the same dedicated project. Check the project ID before continuing.
+
+    npm.cmd ci --prefix functions
+    npx.cmd --yes firebase-tools deploy --only functions:rosterCompletion,functions:personalCompletion,functions:mentorCompletion --project PROJECT_ID
+
+4. Test a new assignment, profile edit, mentor revision, suspension and reactivation. Each trigger recomputes the latest record in a transaction. The completionScores collection stores a numerical percentage per active student keyed by their roster email. Treat these IDs as personal data. Browsers cannot write this collection. The admin report requests [aggregates](https://firebase.google.com/docs/firestore/query-data/aggregation-queries) without downloading individual portfolios.
+5. For a pre-existing roster only, an authorized operator can populate scores once using the Google Cloud CLI and Application Default Credentials with access to the target project. This reads roster and portfolio records and writes derived scores, incurring Firestore charges. The command verifies the project against .env and preserves assignments and suspension status. Skip it for a new project.
+
+    gcloud auth application-default login
+    node --env-file=.env functions/backfill.mjs PROJECT_ID
+
+If counts stay out of sync, verify the functions are deployed, inspect their logs and check that the correct project's Firestore rules were published. Do not grant the admin general access to private portfolios to troubleshoot the report.
+
 ## Deploy with Firebase Hosting
 
 In the dedicated staging project, verify the target site is empty or belongs to this application. The included firebase.json already points Hosting at release/. Skip firebase init. If you published rules in the console, run the login and projects:list commands above before deploying Hosting.

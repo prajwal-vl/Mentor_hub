@@ -1,6 +1,6 @@
 import {initializeApp} from 'firebase/app'
 import {initializeAuth,inMemoryPersistence,GoogleAuthProvider,signInWithCredential,signOut} from 'firebase/auth'
-import {getFirestore,collection,doc,getDoc,getDocs,query,where,orderBy,limit,startAfter,writeBatch,runTransaction,addDoc,serverTimestamp,onSnapshot,documentId} from 'firebase/firestore'
+import {getFirestore,getAggregateFromServer,getCountFromServer,count,sum,collection,doc,getDoc,getDocs,query,where,orderBy,limit,startAfter,writeBatch,runTransaction,addDoc,serverTimestamp,onSnapshot,documentId} from 'firebase/firestore'
 const cfg=CONFIGURATION
 const app=initializeApp({projectId:cfg.FIREBASE_PROJECT_ID,apiKey:cfg.FIREBASE_API_KEY,appId:cfg.FIREBASE_APP_ID})
 const auth=initializeAuth(app,{persistence:inMemoryPersistence})
@@ -94,4 +94,16 @@ export async function provision(rows,progress){
  progress(Math.min(rows.length,i+120)+' of '+rows.length+' assignments saved')
  if(i+120<rows.length)await new Promise(r=>setTimeout(r,600))
  }
+}
+
+export async function departmentRate(){
+ const scores=collection(db,'completionScores')
+ const [roster,totals,finished]=await Promise.all([
+  getCountFromServer(query(collection(db,'students'),where('active','==',true),limit(10001))),
+  getAggregateFromServer(scores,{scored:count(),points:sum('percent')}),
+  getCountFromServer(query(scores,where('percent','==',100)))
+ ])
+ const total=roster.data().count
+ if(total>10000)throw Error('More than 10,000 active students. Contact the administrator to extend reporting capacity.')
+ return {total,...totals.data(),finished:finished.data().count}
 }

@@ -18,7 +18,7 @@ service cloud.firestore {
   function newer() { return request.resource.data.revision == (request.method == 'create' ? 1 : resource.data.revision + 1); }
   match /students/{id} {
    allow get: if admin() || (verified() && me()==id && studentDomain(id)) || assigned(id);
-   allow list: if (admin() && request.query.limit <= 41) || (teacher() && request.query.limit <= 20 && resource.data.active == true && resource.data.mentor == me());
+   allow list: if (admin() && request.query.limit <= 10001) || (teacher() && request.query.limit <= 20 && resource.data.active == true && resource.data.mentor == me());
    allow create,update: if admin() && studentDomain(id) && request.resource.data.email==id
       && mentorDomain(request.resource.data.mentor) && request.resource.data.active is bool
       && request.resource.data.current in [1,2,3,4,5,6,7,8]
@@ -39,6 +39,9 @@ service cloud.firestore {
   match /faculty/{id} {
    allow get: if self(id) || assigned(id);
    allow create,update: if assigned(id) && newer() && request.resource.data.keys().hasOnly(['reviews','meetings','messages','revision']);
+  }
+  match /completionScores/{id} {
+   allow list: if admin();
   }
   match /notices/{id} {
    allow list: if request.query.limit<=10 && (admin() || (verified() && (self(me()) || teacher())));

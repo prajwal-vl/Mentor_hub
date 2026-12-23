@@ -35,3 +35,25 @@ test('general revisions and new meetings do not need a semester',()=>{
  s.entries[0].status='Pending'
  assert.equal(completion(s).percent,100)
 })
+
+import {department,meanScore} from './completion.mjs'
+import {project,fingerprint} from './functions/score.mjs'
+test('department includes every page and zero scores, excluding suspended students',()=>{
+ const students=[...Array(41).fill(empty),full,{...full,active:false}]
+ const stats=department(students)
+ assert.deepEqual(stats,{total:42,scored:42,points:100,finished:1})
+ assert.equal(meanScore(stats),2.4)
+ assert.equal(meanScore(department([])),null)
+ assert.equal(meanScore({...stats,scored:40}),null)
+ assert.equal(meanScore(department(Array(10000).fill(full))),100)
+})
+test('the mentor decision changes the same pending task for all roles',()=>{
+ const entry={title:'Research',cat:'Projects',status:'Pending'}
+ const {meetings,...p}=full
+ const g={info:{current:1},p:{...p,entries:[entry]},f:{meetings,reviews:[{key:fingerprint(entry),status:'Revise'}]}}
+ const record=project(g)
+ assert.equal(completion(record).next.label,'Revise Projects · Research')
+ assert.equal(department([record]).points,88)
+ g.f.reviews[0].status='Verified'
+ assert.equal(completion(project(g)).percent,100)
+})

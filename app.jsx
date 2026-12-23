@@ -28,13 +28,6 @@ async function make(name,data){
  await write(f.id,data);return f.id
 }
 
-function ordered(v){return Array.isArray(v)?v.map(ordered):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,ordered(v[k])])):v}
-const fingerprint=v=>JSON.stringify(ordered({...v,status:undefined}))
-function project(g){
- const {info,p,f}=g
- const records=items=>(items||[]).map(x=>({...x,status:f.reviews?.find(v=>v.key===fingerprint(x))?.status||'Pending'}))
- return {...p,...info,grades:records(p.grades),entries:records(p.entries),meetings:[...(f.meetings||[]),...(p.requests||[]).filter(m=>!(f.meetings||[]).some(x=>x.requestId===m.requestId)).map(x=>({...x,status:'Requested'}))],messages:[...(p.messages||[]).map(x=>({...x,by:info.name})),...(f.messages||[]).map(x=>({...x,by:info.mentor}))].sort((a,b)=>a.ts-b.ts)}
-}
 function model(){return {students:groups.map(project),news:[]}}
 function firstName(s){
  const name=String(s||'').trim().split(/\s+/)[0]
@@ -155,6 +148,8 @@ import {createRoot} from 'react-dom/client'
 import {LayoutDashboard,UserRound,GraduationCap,BookOpen,Users,BriefcaseBusiness,FolderKanban,Trophy,Shapes,CalendarDays,FileUp,Bell,ChevronDown,ChevronRight,CalendarCheck,Menu,X,Check,Plus,MapPin,Clock3,MessageCircle,School,ChartNoAxesCombined,ClipboardCheck,Settings2,FileText,Download,UserRoundCheck,BookOpenCheck,PanelLeft,Info} from 'lucide-react'
 import './ui.css'
 import {completion} from './completion.mjs'
+import {project,fingerprint} from './functions/score.mjs'
+import {Mentee,DepartmentRate} from './Rates.jsx'
 function Progress({student,visit}){
  const {tasks,count,percent,next}=completion(student)
  return <section className="progressCard">
@@ -184,6 +179,9 @@ function App({role,initial,refresh,preview,pagination}){
 const teacher=preview?"Mentor":email,[data,setData]=useState(initial),[saving,savingNow]=useState(false),[index,I]=useState(0),[sem,S]=useState(initial.students[0].current),[page,P]=useState(role==='Student'?'Dashboard':role==='Admin'?'Department':'My mentees'),[modal,M]=useState(''),[drawer,D]=useState(false),[toast,T]=useState(''),[draft,F]=useState({}),[busy,B]=useState(''),[raw,W]=useState(''),[cards,C]=useState([])
  const st=role==='Student',admin=role==='Admin',s=data.students[index],g=s.grades.find(x=>x.sem===sem),last=s.grades.slice().sort((a,b)=>b.sem-a.sem)[0],back=s.grades.flatMap(g=>g.rows.map(r=>({...r,sem:g.sem}))).filter(r=>r.status!=='Passed'),active=back.filter(x=>x.status==='Backlog')
  const meetings=s.meetings.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),next=meetings.find(x=>x.status==='Scheduled'&&x.date>=day()),done=meetings.filter(x=>['Present','Absent'].includes(x.status)),att=done.filter(x=>x.status==='Present').length, pct=done.length?Math.round(att/done.length*100)+'%':'—'
+ function visitTask(p,t){
+ I(p.i);S(t.page==='Academics'?t.sem:p.current);go(t.page)
+ }
  const people=data.students.map((p,i)=>({...p,i})).filter(p=>preview||st||p.mentor===teacher)
  useEffect(()=>{if(!preview)return cloud.listen(news=>setData(d=>({...d,news})),()=>T("Announcements unavailable. Sign in again."))},[])
 
@@ -215,7 +213,7 @@ const teacher=preview?"Mentor":email,[data,setData]=useState(initial),[saving,sa
  return <div className="plot"><svg viewBox="0 0 520 190" aria-label="SGPA by semester">{[0,1,2,3].map(n=><g key={n}><text x="0" y={28+n*42}>{(max-n*(max-min)/3).toFixed(1)}</text><path d={'M38 '+(24+n*42)+'H510'} stroke="#e1e7f1" strokeDasharray="4 4"/></g>)}<defs><linearGradient id="fill" x2="0" y2="1"><stop stopColor="#397cf9" stopOpacity=".22"/><stop offset="1" stopColor="#397cf9" stopOpacity=".01"/></linearGradient></defs>{values.map((v,i)=>{let x=50+63*i,prev=values[i-1];return <g key={i}>{v&&prev&&<><path fill="url(#fill)" d={'M'+(x-63)+' 150V'+y(prev)+'L'+x+' '+y(v)+'V150Z'}/><line x1={x-63} y1={y(prev)} x2={x} y2={y(v)} stroke="#2864db" strokeWidth="3"/></>}{v&&<><circle cx={x} cy={y(v)} r="5" fill="white" stroke="#2864db" strokeWidth="3"/><text x={x} y={y(v)-11} textAnchor="middle">{v.toFixed(2)}</text></>}<text x={x} y="178" textAnchor="middle">S{i+1}</text></g>})}</svg></div>}
  const session=next?<div className="session"><div className="pair"><b className="date">{date(next.date).split(' ')[1]}<strong>{next.date.slice(-2)}</strong></b><div><h3>{next.title}</h3><p>{s.mentor}</p></div></div><p><Clock3/>{next.time} IST · {date(next.date)}</p><p><MapPin/>{next.place}</p></div>:empty('No upcoming sessions.')
  const dashboard=<><div className="hero"><h1>{st?'Welcome, '+firstName(preview?s.name:(accountName||s.name))+'!':s.name}</h1><p>{s.programme} {!preview&&<> · Section {s.section}</>}</p>{st?btn('Import marks card',imp,FileUp):btn('Schedule meeting',()=>newMeeting(),CalendarDays)}</div>
- {st&&<Progress student={s} visit={t=>{if(t.page==='Academics')S(t.sem);go(t.page);if(t.page==='My profile')edit('Edit profile',s)}}/>}
+ <Progress student={s} visit={t=>{if(t.page==='Academics')S(t.sem);go(t.page);if(st&&t.page==='My profile')edit('Edit profile',s)}}/>
  <div className="metrics">{metrics.map(([t,v,Icon,c,p])=><button key={t} onClick={()=>go(p)}><span className={'tile '+c}><Icon/></span><span>{t}<strong>{v}</strong></span></button>)}</div>
  <div className="split">{block('Next mentoring session',session,<button onClick={()=>go('Mentoring')}>View all</button>)}
  {block('Announcements',<p>{data.news[0]||"No notices yet."}</p>,<button onClick={()=>go('Announcements')}>View all</button>)}</div></>
@@ -225,7 +223,7 @@ const teacher=preview?"Mentor":email,[data,setData]=useState(initial),[saving,sa
  function content(){
  if(page==='Dashboard')return dashboard
  if(page==='My profile')return block('Student details',<div className="grid">{profileFields.map(([k,v])=><div key={v}><small>{k}</small><h3>{s[v]||'—'}</h3></div>)}<div><small>Assigned mentor</small><h3>{s.mentor}</h3></div></div>,st&&btn('Edit profile',()=>edit('Edit profile',s),Settings2))
- if(page==='My mentees')return <>{pagination&&<div className='row'><button disabled={!pagination.prev} onClick={pagination.prev}>Previous</button><button disabled={!pagination.next} onClick={pagination.next}>Next</button></div>}{block(admin?'ADSE students':'Assigned students',people.map(p=><div key={p.id}>{line(p.name,p.id+' · '+p.mentor,<><button onClick={()=>selectStudent(p.i)}>View student</button></>)}</div>),<button onClick={()=>go('Review queue')}>{queue.length} pending reviews</button>)}</>
+ if(page==='My mentees')return <>{pagination&&<div className='row'><button disabled={!pagination.prev} onClick={pagination.prev}>Previous</button><button disabled={!pagination.next} onClick={pagination.next}>Next</button></div>}{block(admin?'ADSE students':'Assigned students',people.map(p=><Mentee key={p.email||p.id} student={p} open={()=>selectStudent(p.i)} visit={t=>visitTask(p,t)}/>),<button onClick={()=>go('Review queue')}>{queue.length} pending reviews</button>)}</>
  if(page==='Review queue')return block('Awaiting verification',queue.length?queue.map(({p,v},j)=><div key={j}>{line(p.name+' · '+(v.cat||'Semester '+v.sem),v.title||'Academic record',<button onClick={()=>{I(p.i);S(v.cat?p.current:v.sem);go(v.cat||'Academics')}}>Review</button>)}</div>):empty('All caught up.'))
  if(page==='Announcements')return block('Department notices',!data.news.length?empty("No notices yet."):data.news.map((n,i)=><p className="item" key={i}>{n}</p>),admin&&btn('Post announcement',()=>edit('Announcement')))
  if(page==='Academics')return <>{tabs}{block('Semester '+sem+' results',g?<>{line('SGPA '+(g.sgpa||'—')+'   ·   CGPA '+(g.cgpa||'—'),'Semester summary',<>{tag(g.status)}{actions(g)}</>)}{g.rows.map((r,j)=><div key={j}>{line(r.name,[r.code,r.credits&&r.credits+' credits',r.marks&&r.marks+(r.max?'/'+r.max:'')+' marks',r.grade].filter(Boolean).join(' · '),tag(r.status))}</div>)}</>:empty('Import a marks card or enter subjects manually.'),st&&<div className="inline"><button onClick={()=>openGrade()}>{g?'Edit results':'Enter manually'}</button>{btn('Import marks card',imp,FileUp)}</div>)}
@@ -335,6 +333,7 @@ function Office({initial,preview}){
  {reports?<><form className="card" onSubmit={e=>{e.preventDefault();if(!text.trim())return;run(async()=>{if(preview)sync({...data,news:[text.trim(),...data.news]});else await cloud.publish(text);body('')},preview?'Visible in both preview panels.':'Published to mentors and students.')}}>
  <h2>Post announcement</h2><p>Visible to all active mentors and students.</p><textarea aria-label="Announcement" placeholder="Write a department notice" required maxLength={2000} value={text} onChange={e=>body(e.target.value)}/><button disabled={busy||!text.trim()} className="primary">Publish announcement</button></form>
  <section className="card"><h2>Recent announcements</h2>{data.news.length?data.news.map((t,i)=><p key={i} className="item">{t}</p>):<p>No announcements yet.</p>}</section></>:!listing?<Roster refresh={refresh} preview={preview} importPreview={importPreview}/>:<>
+ {!staff&&<DepartmentRate revision={rev} previewStudents={preview?data.students:null} load={()=>cloud.departmentRate()}/>}
  <section className="card"><div className="row"><h2>{staff?'Manage mentors':'Mentor–mentee allotments'}</h2><button className="primary" onClick={()=>go('Import Excel')}><FileUp size={17}/>Import Excel</button></div>
  {staff&&<form className="inline item" onSubmit={e=>{e.preventDefault();run(async()=>{
  if(!mentor(address)||address===admin)throw Error('Use a valid faculty account separate from the administrator.')

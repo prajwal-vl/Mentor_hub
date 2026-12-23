@@ -150,3 +150,14 @@ label{font-size:.88rem;font-weight:550}label:not(.inline)>:is(input,textarea,sel
 .progressCard summary{cursor:pointer;font-size:14px;font-weight:600;color:#165393;margin:5px 0 0 86px}
 .progressCard .task{white-space:normal;text-align:left}
 @media(max-width:760px){.progressCard{padding:14px}.progressSummary{flex-wrap:wrap;gap:10px}.progressSummary>div:nth-child(2){flex:1;min-width:110px}.progressSummary button{max-width:100%;width:100%;justify-content:space-between}.progressCard summary{margin:12px 0 0}}
+.menteeRate{padding:18px 0;overflow-wrap:anywhere}
+.menteeRate .row>div:first-child{flex:1;min-width:135px}
+.menteeRate summary{cursor:pointer;color:#165393;font-weight:600;margin:9px 0}
+.menteeRate .task{text-align:left;white-space:normal;gap:12px}
+.menteeRate small{display:block;margin-top:7px}
+.rateMeter{display:grid;gap:6px;width:clamp(130px,20vw,220px);font-size:14px}
+.rateMeter progress{height:9px;width:100%;accent-color:#08775e}
+.rateCounts{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;margin-top:7px}
+.rateCounts strong,.caughtUp{color:#08775e}
+.progressRing strong{font-size:16px}
+@media(max-width:560px){.rateMeter{order:3;width:100%}.menteeRate .row{gap:8px}.menteeRate .row button{padding:8px}}
