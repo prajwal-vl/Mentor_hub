@@ -8,11 +8,11 @@ test('starts empty and updates for saved fields',()=>{
  assert.equal(completion({...empty,phone:'1',address:' '}).percent,14)
  assert.equal(completion(full).percent,100)
 })
-test('counts past terms and current meeting only',()=>{
+test('academic requirements increase while earlier meetings still count',()=>{
  const s={...full,current:8}
  assert.equal(completion(s).tasks.length,14)
  assert.equal(completion(s).next.sem,1)
- assert.equal(completion(s).count,6)
+ assert.equal(completion(s).count,7)
 })
 test('counts pending results regardless of marks and flags revisions',()=>{
  const s={...full,current:2,grades:[{sem:1,status:'Pending',rows:[{status:'Backlog'}]}],meetings:[{sem:2,status:'Present'}]}
@@ -27,4 +27,11 @@ test('counts pending results regardless of marks and flags revisions',()=>{
 })
 test('cancelled and missed sessions do not count',()=>{
  for(const status of ['Cancelled','Absent'])assert.equal(completion({...full,meetings:[{sem:1,status}]}).next.page,'Mentoring')
+})
+
+test('general revisions and new meetings do not need a semester',()=>{
+ const s={...full,meetings:[{status:'Scheduled'}],entries:[{cat:'Internships',title:'Placement',status:'Revise'}]}
+ assert.equal(completion(s).next.label,'Revise Internships · Placement')
+ s.entries[0].status='Pending'
+ assert.equal(completion(s).percent,100)
 })

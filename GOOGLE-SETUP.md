@@ -91,11 +91,13 @@ Never serve the project root. Keep the configured build out of the public source
 - The first name comes from Google, with the roster as fallback. Only active accounts with the relevant assignment can access records. Student edits back up the student contribution file in their own Drive. Sessions and mentor decisions are in Firestore. Backups are not authoritative and may remain after suspension.
 - The preview shows the first active student and up to 20 mentees after a temporary Excel import. The live system loads the signed-in student's record, paginates mentors at 20 mentees, and paginates administrators at 40 directory rows. The review count covers the current mentor page.
 
+Only Academics has semester tabs. Projects, internships, co-curricular and extra-curricular records, meetings, attendance and discussions cover the full student history. Semester in the Excel roster sets the current academic term.
+
 ## Check the first student save
 
 Start with synthetic data and approved test accounts. In separate browser profiles, sign in as the admin, import one assignment, then sign in as the assigned student. Save one career interest, check the percentage on Dashboard and sign in again to verify persistence. Look in Firestore → Data → personal for the student's document and in the student's Drive for ADSE-MyPortfolio-REGISTRATION.json. As mentor, open the assigned student and request a correction to a submitted record. Refresh the student dashboard to check the revision. Post a test announcement as admin and confirm both users receive it.
 
-The score counts six profile fields, each past semester's result, a current result once added, and one current meeting requested, scheduled or attended. Pending submissions count. A requested revision remains incomplete until corrected. Optional activities only add tasks if flagged for revision. A score of 100% means all tracked tasks are complete. It does not certify accuracy, attendance or mentor approval.
+The score counts six profile fields, each past semester's result, a current result once added, and one mentoring meeting requested, scheduled or attended at any time. Pending submissions count. A requested revision remains incomplete until corrected. Optional activities only add tasks if flagged for revision. A score of 100% means all tracked tasks are complete. It does not certify accuracy, attendance or mentor approval.
 
 ### Troubleshooting
 
