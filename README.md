@@ -2,7 +2,7 @@
 
 ## What is ready
 
-This is a static browser application. Google supplies identity and Drive storage. No custom application server or Firebase is used. The included build intentionally refuses entry until configured. The private preview is owner-only. Use a university-approved HTTPS origin accessible to students for rollout.
+This is a static browser application. Google supplies identity and Drive storage. No custom application server or Firebase is used. University sign-in stays disabled until configured. Choose Explore preview or open /?preview=1 to explore Student, Mentor and Admin views using a blank, temporary record. Changes carry across roles and clear on reload or exit. Preview mode does not connect to Google Drive or share roster data. The private preview is owner-only. Use a university-approved HTTPS origin accessible to students for rollout.
 
 ## Configure Google
 
