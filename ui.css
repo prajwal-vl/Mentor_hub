@@ -138,3 +138,15 @@ label{font-size:.88rem;font-weight:550}label:not(.inline)>:is(input,textarea,sel
 .card h2+p{margin-block:10px}
 .inline button:disabled,.row button:disabled{cursor:default;opacity:.45}
 @media(max-width:500px){header>button:last-child{font-size:.82rem;gap:4px}.broadcast{gap:7px;padding:12px}.broadcast strong{font-size:.78rem}.card .inline{gap:9px}}
+
+.progressCard{background:white;border:1px solid #dce5ed;border-radius:18px;padding:17px 22px;margin:16px 0;color:#132e50;overflow-wrap:anywhere}
+.progressSummary{display:flex;align-items:center;gap:16px}
+.progressSummary h3{font-size:18px;margin:0 0 3px}
+.progressSummary span,.progressCard p{font-size:14px;color:#52677a}
+.progressRing{display:grid;place-items:center;flex:none;width:70px;height:70px;border-radius:50%;background:conic-gradient(#08775e var(--fill),#e6edf2 0)}
+.progressRing strong{display:grid;place-items:center;border-radius:50%;background:white;width:58px;height:58px;font-size:18px}
+.progressSummary button{margin-left:auto;max-width:46%;color:#065e52;background:#e5f6ef;border-radius:12px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:11px 14px}
+.progressSummary svg,.progressCard .task svg{flex:none}
+.progressCard summary{cursor:pointer;font-size:14px;font-weight:600;color:#165393;margin:5px 0 0 86px}
+.progressCard .task{white-space:normal;text-align:left}
+@media(max-width:760px){.progressCard{padding:14px}.progressSummary{flex-wrap:wrap;gap:10px}.progressSummary>div:nth-child(2){flex:1;min-width:110px}.progressSummary button{max-width:100%;width:100%;justify-content:space-between}.progressCard summary{margin:12px 0 0}}

@@ -1,1 +1,11 @@
-{"firestore":{"rules":"firestore.rules"}}
+{
+  "firestore": {"rules": "firestore.rules"},
+  "hosting": {
+    "public": "release",
+    "ignore": ["**/.*", "**/node_modules/**"],
+    "headers": [
+      {"source": "**/*.mjs", "headers": [{"key": "Content-Type", "value": "text/javascript; charset=utf-8"}]},
+      {"source": "**/*.@(js|css|html)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
+    ]
+  }
+}

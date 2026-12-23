@@ -6,7 +6,7 @@ Students can import marks cards and track eight semesters of academic work, acti
 
 The checked-in build uses temporary preview records. It never loads the cloud module in preview mode. Do not use real student records in preview. From this folder, run python -m http.server 8203 --bind 127.0.0.1 --directory dist and open http://localhost:8203/?preview=1.
 
-The previous Drive-only setup has changed. Read GOOGLE-SETUP.md before deployment. Use Node 22.16+, npm ci --legacy-peer-deps and npm run build for a local build. The production command requires the complete .env file and generates the database rules for a dedicated Firebase project. Neither production credentials nor live user data are included.
+The previous Drive-only setup has changed. Read GOOGLE-SETUP.md before deployment. Use Node 22.16+, npm ci --legacy-peer-deps and npm run build for a local build. The student dashboard tracks record completion and links to each unfinished task. Run node --test completion.test.mjs to check the score. The preview build always uses .env.example. With the complete .env file, npm run production creates release/ for Firebase Hosting and firestore.rules for a dedicated Firebase project. Neither production credentials nor live user data are included.
 
 A synthetic 10,000-row Excel validation passed locally. Live university authentication, Firestore permissions and simultaneous access by 10,000 users require independent staging tests.
 
