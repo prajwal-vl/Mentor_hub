@@ -46,15 +46,28 @@ label{font-size:.88rem;font-weight:550}label:not(.inline)>:is(input,textarea,sel
 @media(max-width:1000px){aside{display:none}aside.show{display:flex}main{margin:0}.hamb{display:flex}header b{margin-right:auto}.metrics,.split{gap:12px}}
 @media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.terms{grid-template-columns:repeat(4,1fr)}header{gap:8px;height:65px;font-size:1rem}header .inline{gap:10px}header .inline button:not(.avatar){display:none}header label.role select{font-size:.83rem;padding-left:6px;padding-right:26px}.avatar{width:32px;height:32px;font-size:.8rem}.subjects{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px}.dialog{padding:17px}.hero{background-position:65% center;background-image:linear-gradient(90deg,var(--soft),transparent 125%),url(/kengeri.webp);padding:22px;min-height:205px}.hero p{font-size:.87rem}.grid:not(.three){grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}article{gap:14px;margin-top:15px}.metrics button{font-size:.81rem}.metrics strong{font-size:1.5rem}.plot svg{font-size:16px}.row{gap:8px}.card>.row:first-child{margin-bottom:15px}}
 @media(max-width:440px){.metrics button{display:grid;gap:8px}.tile{width:30px;height:30px;border-radius:8px}.metrics button>span:last-child{display:flex;flex-direction:column-reverse}.metrics strong{margin:0 0 2px}.hero h1{font-size:1.7rem}.hero{background-image:linear-gradient(90deg,var(--soft),transparent 155%),url(/kengeri.webp)}header b{max-width:30%;line-height:1.1}}
-.hero{background-image:linear-gradient(90deg,#102e60 0%,#102e60ed 24%,#102e6099 46%,transparent 78%),url(/kengeri.webp);background-size:cover,76% auto;background-repeat:no-repeat;background-position:center,right 51%;background-color:#102e60;color:white}
+.hero{background-image:linear-gradient(90deg,#102e60 0%,#102e60ed 24%,#102e6099 46%,transparent 78%),url(/kengeri.webp);background-size:cover,cover;background-repeat:no-repeat;background-position:center,right 51%;background-color:#102e60;color:white}
 .hero p{color:#f0f6ff}.hero .primary{color:#122a50;background:white}.hero .primary:hover{background:#e5edff}.brand img{max-width:100%}.subjects input{padding-inline:6px}.hero h1{max-width:65%}
 @media(max-width:760px){.hero{background-size:cover,cover;background-position:center;background-image:linear-gradient(90deg,#0c224aed,#0c224a66),url(/kengeri.webp)}.hero h1{max-width:100%}}
 
-.compactLogo{display:none}
-@media(max-width:1000px){.compactLogo{display:block;width:126px;margin-right:12px}header{height:73px}}
-@media(max-width:630px){header b{display:none}.compactLogo{margin-right:auto;width:min(32vw,132px)}}
 
-.gate{display:grid;grid-template-columns:46% 54%;min-height:100svh;background:white;padding:18px}
-.welcome{display:flex;flex-direction:column;justify-content:space-between;padding:5vh 11%;gap:2.5rem;min-width:0}.welcome>div{max-width:450px}
-.welcome h1{font-size:clamp(2rem,3.7vw,4rem);margin:12px 0}.welcome p{margin:14px 0}.google{justify-content:center;padding:14px 18px;border:1px solid #c6d1de;border-radius:10px;margin:16px 0;width:100%;color:var(--ink);font-size:1rem}.google:hover{background:var(--soft)}.google span{font:bold 1.4rem Arial;color:var(--blue)}.notice{font-size:.88rem}.campus{background:url(/kengeri.webp) center center/cover no-repeat;border-radius:22px}.roster{max-height:200px;overflow:auto}.footer{flex-wrap:wrap}.welcome button{margin-right:10px}
-@media(max-width:820px){.gate{display:flex;flex-direction:column;padding:0}.campus{order:-1;min-height:29svh;border-radius:0}.welcome{flex:1;padding:4vh 7%;gap:32px}.welcome>img{width:160px}}
+.identity{display:flex;align-items:center;justify-content:center;gap:1.2em;font-size:16px}
+.identity img{display:block;height:auto}
+.identity img:first-child{width:12.5em}
+.identity span{width:1px;height:3.5em;background:#ced8e5}
+.identity img:last-child{width:5.1em;transform:translate(-5%,-5%)}
+.brand .identity{font-size:9px}.brand{justify-content:center}
+.compactLogo{display:none}
+.gate{min-height:100svh;display:flex;flex-direction:column;align-items:stretch;background:white}
+.welcome{display:flex;flex:1;align-items:center;flex-direction:column;text-align:center;padding:clamp(30px,6vh,88px) 20px 28px;gap:clamp(26px,5vh,65px);justify-content:center}
+.loginBody{max-width:470px;width:100%}
+.welcome h1{font-size:clamp(2rem,4.2vw,3.45rem);line-height:1.12;margin-bottom:14px;letter-spacing:-.055em}
+.welcome p{margin:10px auto 0;max-width:410px}
+.google{justify-content:center;padding:14px 20px;border-radius:10px;margin:25px 0 4px;width:min(100%,350px);background:var(--ink);color:white;font-size:1rem}
+.google:hover{background:var(--blue);color:white}
+.google:disabled{opacity:1;background:#354d70;cursor:not-allowed}
+.welcome .notice{font-size:.88rem}
+.campus{background:url(/kengeri.webp) center center/cover no-repeat;height:clamp(170px,18.44vw,295px);width:100%;flex:none}
+.roster{max-height:200px;overflow:auto}.footer{flex-wrap:wrap}.welcome .primary{margin:12px}
+@media(max-width:1000px){.compactLogo{display:flex;font-size:8px;margin-right:auto}header{height:73px}}
+@media(max-width:630px){header b{display:none}.compactLogo{font-size:min(2vw,8px)}.identity:not(.compactLogo):not(.brand .identity){font-size:min(4vw,15px)}.campus{height:clamp(132px,34vw,195px)}.welcome{padding-top:30px}.welcome small{max-width:300px}}

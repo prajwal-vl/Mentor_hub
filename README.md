@@ -37,6 +37,6 @@ Test with approved non-sensitive accounts for all roles, including an unassigned
 
 Marks-card parsing is local and was checked against one CHRIST Semester I text PDF. Check total marks, credits, grade-only courses, subject names and backlogs before submission. Scans and other layouts need additional testing. Later CGPA must be supplied if absent. Only reviewed values are saved. No source PDF, real roster, user passwords or example students are included.
 
-Campus photograph and logo from https://bkc.christuniversity.in/images/bkc-campus.webp and https://bkc.christuniversity.in/images/logo.png. Confirm university branding approval before rollout.
+Campus photograph and logo from https://bkc.christuniversity.in/uploads/homecontent/banner/campus_footer_20250626045836..webp and https://bkc.christuniversity.in/images/logo.png. The ADSE emblem was supplied by the project owner. Confirm university branding approval before rollout.
 
 
