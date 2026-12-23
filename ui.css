@@ -58,8 +58,8 @@ label{font-size:.88rem;font-weight:550}label:not(.inline)>:is(input,textarea,sel
 .identity img:last-child{width:5.1em;transform:translate(-5%,-5%)}
 .brand .identity{font-size:9px}.brand{justify-content:center}
 .compactLogo{display:none}
-.gate{min-height:100svh;display:flex;flex-direction:column;align-items:stretch;background:white}
-.welcome{display:flex;flex:1;align-items:center;flex-direction:column;text-align:center;padding:clamp(30px,6vh,88px) 20px 28px;gap:clamp(26px,5vh,65px);justify-content:center}
+.gate{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;background:white}
+.welcome{display:flex;flex:1 0 auto;align-items:center;flex-direction:column;text-align:center;padding:clamp(14px,4dvh,64px) 18px clamp(12px,3dvh,32px);gap:clamp(14px,3.5dvh,54px);justify-content:center}
 .loginBody{max-width:470px;width:100%}
 .welcome h1{font-size:clamp(2rem,4.2vw,3.45rem);line-height:1.12;margin-bottom:14px;letter-spacing:-.055em}
 .welcome p{margin:10px auto 0;max-width:410px}
@@ -67,7 +67,27 @@ label{font-size:.88rem;font-weight:550}label:not(.inline)>:is(input,textarea,sel
 .google:hover{background:var(--blue);color:white}
 .google:disabled{opacity:1;background:#354d70;cursor:not-allowed}
 .welcome .notice{font-size:.88rem}
-.campus{background:url(/kengeri.webp) center center/cover no-repeat;height:clamp(170px,18.44vw,295px);width:100%;flex:none}
+.campus{background:url(/kengeri.webp) center center/cover no-repeat;height:clamp(170px,18.44vw,295px);width:100%;min-height:0;flex:0 1 auto}
 .roster{max-height:200px;overflow:auto}.footer{flex-wrap:wrap}.welcome .primary{margin:12px}
 @media(max-width:1000px){.compactLogo{display:flex;font-size:8px;margin-right:auto}header{height:73px}}
-@media(max-width:630px){header b{display:none}.compactLogo{font-size:min(2vw,8px)}.identity:not(.compactLogo):not(.brand .identity){font-size:min(4vw,15px)}.campus{height:clamp(132px,34vw,195px)}.welcome{padding-top:30px}.welcome small{max-width:300px}}
+@media(max-width:630px){header b{display:none}.compactLogo{font-size:min(2vw,8px)}.welcome .identity{font-size:min(4vw,15px)}.campus{height:clamp(132px,34vw,195px)}.welcome small{max-width:300px}}
+@media(max-height:650px){
+ .welcome{gap:2.4dvh;padding-block:2.5dvh}
+ .welcome .identity{font-size:min(4vw,2.25dvh,14px)}
+ .welcome h1{font-size:clamp(1.65rem,5.5dvh,2.3rem);margin-bottom:6px}
+ .welcome p{margin-top:6px;line-height:1.4}
+ .google{margin:14px 0 0;padding-block:11px}
+}
+@media(max-height:480px){
+ .welcome{gap:8px;padding:8px 14px}
+ .welcome .identity{font-size:min(4vw,10px)}
+ .welcome p{max-width:510px;font-size:.91rem;margin-top:4px}
+ .welcome h1{margin-bottom:0}
+ .google{margin-top:8px;padding-block:9px}
+ .welcome small{max-width:none;font-size:.8rem}
+}
+@media(min-width:1001px) and (max-height:830px){
+ .brand,.dept{padding-block:12px}
+ nav button{padding-block:clamp(5px,1.1dvh,9px);margin-bottom:2px}
+ .footer{padding-block:10px}
+}
