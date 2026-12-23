@@ -1,86 +1,84 @@
-# ADSE Mentoring • Google Cloud setup
+# ADSE Mentoring • University setup
 
-Use test accounts and non-sensitive records for the first run. The app uses a Google OAuth browser token, Drive API and Google Picker. No custom server, service account or OAuth client secret is needed. The private preview is owner-only. For university use, choose an approved HTTPS host accessible to faculty and students.
+[Public site](https://adse-mentoring.robedfairy256.chatgpt.site) · [Temporary preview](https://adse-mentoring.robedfairy256.chatgpt.site/?preview=1)
 
-## 1. Decide who owns the project
+The public build runs in preview until a university operator deploys configured assets. Preview changes stay in memory. Use only non-sensitive files there. The university subdomain adse-mentoring.christuniversity.in would need approval and DNS changes by CHRIST IT. If the domain changes, update your browser origins and Firebase authorized domains as well.
 
-Use a stable university-managed Google Workspace account as the department administrator. It owns the shared student files. Keep it separate from all student and mentor accounts. Ask CHRIST IT to confirm the domain suffixes and whether students and mentors are in the same Google Workspace organization. If you cannot create a Cloud project under the organization, ask IT to create one for you.
+## What changed
 
-## 2. Create a Google Cloud project
+This version uses managed Firebase Authentication and Firestore for access control, assignments, portfolio records and announcements. Google Drive receives a personal backup after a student saves. There is no application server to operate. Google Picker is no longer required. Data from a previous Drive-only deployment is not automatically migrated. Old Drive shares must be reviewed and revoked separately. Do not enable real records without data processing approval.
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/projectcreate). Select the CHRIST organization if available.
-2. Name the project ADSE Mentoring. Click Create. Select the new project in the top project selector.
-3. Open [Dashboard](https://console.cloud.google.com/home/dashboard). In Project info, copy the numeric **Project number** into GOOGLE_PROJECT_NUMBER. The text Project ID is a different value.
-4. Enable [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) and [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com) in that same project.
+## 1. University accounts and ownership
 
-## 3. Configure consent
+Have CHRIST IT approve the app, region, budget, retention and university domain names. Use a dedicated department Google Workspace account for ADMIN_EMAIL. Use separate staff and student domains with lower-case primary email addresses. The current defaults assume btech.christuniversity.in and christuniversity.in. If faculty and students share one domain, adapt the role model before enabling access.
 
-1. Open [Google Auth Platform → Branding](https://console.cloud.google.com/auth/branding). Choose Get started if prompted. Enter ADSE Mentoring, a monitored support email and developer contact email.
-2. Under Audience, choose Internal if the project and every participating account belong to the same Workspace organization. Otherwise use External in Testing and explicitly add the admin, mentor and student test accounts under Audience → Test users. Your Workspace administrator may need to approve the client. Verify production requirements with IT before enabling wider access.
-3. Under Data Access → Add or remove scopes, select openid, https://www.googleapis.com/auth/userinfo.email and https://www.googleapis.com/auth/drive.file. The app requests email as the shorthand for userinfo.email. Save. No unrestricted Drive scope is required.
+## 2. Set up Google and Firebase in the same project
 
-[Consent screen documentation](https://developers.google.com/workspace/guides/configure-oauth-consent) · [Drive scope reference](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
-
-## 4. Get the OAuth client ID
-
-Open [Clients](https://console.cloud.google.com/auth/clients) → Create client → Web application. Name it ADSE Mentoring Web. Under Authorized JavaScript origins, add each of the two local entries on its own line.
+1. Create a department-owned project in [Firebase Console](https://console.firebase.google.com/), or add Firebase to the existing university Google Cloud project. Select the same project for every step.
+2. In Firebase Project settings → General → Your apps, register a Web app. Copy the browser configuration fields apiKey, projectId and appId into FIREBASE_API_KEY, FIREBASE_PROJECT_ID and FIREBASE_APP_ID. The project ID here is the text ID. The app ID normally includes :web:. These replace the old Picker key and numeric project setting.
+3. Choose Build → Authentication → Sign-in method. Enable Google only. Select the department support email. Add localhost for local testing and adse-mentoring.robedfairy256.chatgpt.site under Settings → Authorized domains. Use a separate staging project for test data.
+4. Choose Firestore Database → Create database. Use the default database in Native mode and start in production mode. Choose a university-approved region close to users. Keep access closed until you deploy the rules in step 4.
+5. In the [Cloud Console](https://console.cloud.google.com/) enable the [Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com). Configure [Google Auth Platform](https://console.cloud.google.com/auth/branding) with a monitored email, the app name ADSE Mentoring and the required audience. Use Internal if all users are in the same organization. Otherwise use External testing with named test accounts until consent, verification and IT requirements are complete.
+6. Under Data Access configure openid, email, profile and https://www.googleapis.com/auth/drive.file. The app uses a shared consent flow for both domains. All roles are asked for Drive file access, but the app writes backups only for students. Ask IT to confirm consent policy and reduce the grant for staff before wider use.
+7. In [Clients](https://console.cloud.google.com/auth/clients) edit the Web client associated with Firebase Google sign-in. Use its client ID ending in .apps.googleusercontent.com for GOOGLE_CLIENT_ID. Keep any existing Firebase redirect URI. Add these Authorized JavaScript origins without trailing slashes or paths.
 
     http://localhost
     http://localhost:8203
+    https://adse-mentoring.robedfairy256.chatgpt.site
 
-Add the exact HTTPS origin of your real deployment once selected. Omit paths, query strings, wildcards and trailing slashes. This app uses a popup token flow. Leave Authorized redirect URIs empty. Click Create. Copy the Client ID ending in .apps.googleusercontent.com to GOOGLE_CLIENT_ID. Keep any client secret out of the website and Git.
+Remove obsolete origins after migration. For deployment elsewhere add the exact new HTTPS origin. Restrict browser keys to approved origins and necessary Firebase services. Never enter a client secret, password or service account key in this project.
 
-[Google browser client guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+[Firebase setup](https://firebase.google.com/docs/web/setup) · [Google sign-in](https://firebase.google.com/docs/auth/web/google-signin) · [OAuth token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
 
-## 5. Create a restricted browser key
+## 3. Build
 
-Open [APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials) → Create credentials → API key. Edit the key. Under Application restrictions, select Websites. For local testing allow http://localhost:8203/* and for deployment allow only the precise production site with /*. Prefer separate test and production keys. Under API restrictions choose Restrict key and select Google Picker API. The app sends the key to Picker only. Its direct Drive calls use an OAuth access token. Save and copy the key to GOOGLE_API_KEY.
-
-[Google Picker setup](https://developers.google.com/workspace/drive/picker/guides/web-picker)
-
-## 6. Run locally
-
-Use Node 22.16 or newer and Python 3. In PowerShell, open the project folder containing package.json. For a fresh clone, run these commands.
+Use a current supported Node 22 release (22.16 or later) and Python 3. In PowerShell in the extracted project folder run
 
     npm.cmd ci --legacy-peer-deps
     if (!(Test-Path .env)) { Copy-Item .env.example .env }
     notepad .env
 
-Fill the four blank values. Verify the two domain defaults. Use comma-separated domains without @. None of these fields can store secrets. All six are inserted into the browser bundle.
+Fill the seven settings in .env. For existing installations replace earlier Picker settings.
 
     ADMIN_EMAIL=
     STUDENT_DOMAINS=btech.christuniversity.in
     MENTOR_DOMAINS=christuniversity.in
     GOOGLE_CLIENT_ID=
-    GOOGLE_PROJECT_NUMBER=
-    GOOGLE_API_KEY=
+    FIREBASE_API_KEY=
+    FIREBASE_PROJECT_ID=
+    FIREBASE_APP_ID=
 
-Save, then run the following commands.
+All seven fields will be visible in the browser. Run npm.cmd run production. This generates dist/ assets and firestore.rules from rules.template. It validates basic configuration only. Editing a local file never changes the hosted site until redeployment.
 
-    npm.cmd run production
+## 4. Apply access rules and test
+
+Have the project administrator review the generated firestore.rules file in an isolated staging project. Run the [Firebase emulator](https://firebase.google.com/docs/firestore/security/test-rules-emulator) to test allowed and denied cases before live deployment. In the Firebase console open Firestore Database → Rules, paste the generated rules, review and publish only to the intended dedicated database. This changes the database's entire ruleset. Alternatively use the Firebase CLI from the project directory with the correct project ID.
+
+    firebase login
+    firebase deploy --only firestore:rules --project YOUR_FIREBASE_PROJECT_ID
     python -m http.server 8203 --bind 127.0.0.1 --directory dist
 
-Visit http://localhost:8203 in Chrome. Use localhost consistently. Keep the terminal open. Press Ctrl+C to stop the local server. The production build checks for empty fields. It cannot validate ownership, permissions or Google settings. Rebuild after each change. Deploy only dist/ at the web root. Never upload .env or the client secret. The production command rewrites tracked dist/app.js, so avoid committing a locally configured bundle with a development key. Changing .env on your computer does not update an existing hosted preview.
+Open http://localhost:8203. If a mentor query requests an index, use the Firestore error link to create the requested index on the students collection. Test two students, two mentors, an unassigned user, a suspended user and the administrator. Verify cross-student reads, grade verification, faculty edits, admin-only notice writes and direct requests outside the UI are denied as appropriate. Test two devices editing the same record. Reassign a student and verify the old mentor loses future reads. Check existing copies and browser sessions separately.
 
-## 7. Test sign-in and synchronization
+Deploy only dist/ at the root of the approved HTTPS host, with .mjs served as JavaScript. Keep the configured build out of the public source repository. Rebuild and redeploy the rules and the website together whenever roles or domains change.
 
-1. Sign in with ADMIN_EMAIL and a trusted, non-sensitive .xlsx roster. Use the headers in README.md. Confirm the accounts are distinct and all are authorized for testing.
-2. After sync, open Drive and inspect the sharing panel for all three files. Only the administrator should own them. The student and assigned mentor should have viewer access to Access. The student should edit Student, the mentor should edit Mentor, and the other party should be a viewer. Confirm there is no public, domain-wide or unintended access.
-3. In separate browser profiles, sign in as student and mentor. Choose Drive files and select all three ADSE files shared with each account. Mentors repeat this for their students. Sign in again if an access token expires.
-4. Save a non-sensitive student update. Check that ADSE-MyPortfolio is created in the student's own Drive. Refresh the mentor view, review the submission, then refresh the student view. The app refreshes on demand. There is no live background sync.
-5. Test an unassigned account and a second student. Check that each account has access only to intended records in Drive and in the app. Record failures before considering rollout.
+## 5. Operate the portal
 
-## Troubleshooting
+- Sign in as the dedicated admin, then choose Import Excel. The first sheet must contain these seven headers in this order.
 
-- Sign-in disabled means at least one setting is empty or the browser bundle was not rebuilt.
-- An origin mismatch usually means the protocol, host or port is different. Check the selected OAuth client and reload after Google applies changes.
-- Access blocked may mean an account is outside the organization, missing from Test users or restricted by Workspace policy.
-- For a Picker 403, check the numeric project number, enabled APIs, project consistency, allowed referrers and key restrictions.
-- If no files appear, check the administrator's sharing panel and choose all three files in Picker. If sync stops midway, inspect sharing and existing files before retrying.
+    Registration | Name | StudentEmail | MentorEmail | Semester | Section | Programme
 
-## Release decision
+- Use text for registration numbers, semester 1 to 8, no formulas and one row per student. Workbooks are limited to 3 MB and 10,000 rows. Use approved addresses only. The app checks the workbook before you confirm it.
+- Existing student records are updated by email. Importing a student activates their account. Omitted users keep existing access. A suspended mentor must be restored before reuse. Monitor partial failures and reconcile completed batches before retrying. Avoid concurrent administrative changes during a bulk import.
+- Use Mentors to add, suspend or restore faculty. Use Allotments to search by name, ID, student email or mentor email, reassign mentees and suspend or restore students.
+- Announcements are in-app notices. A single post is distributed via a listener for the ten latest announcements. It does not send email or SMS.
+- The first name comes from Google, with the roster as fallback. Only active accounts with the relevant assignment can access records. Student edits back up the student contribution file in their own Drive. Sessions and mentor decisions are in Firestore. Backups are not authoritative and may remain after suspension.
+- The preview shows the first active student and up to 20 mentees after a temporary Excel import. The live system loads the signed-in student's record, paginates mentors at 20 mentees, and paginates administrators at 40 directory rows. The review count covers the current mentor page.
 
-Keep real student records out until a controlled pilot and university review are complete. Uploaded files are parsed in the browser. Reviewed data is shared through Drive. Drive permissions determine access, and editors can modify their contribution file outside this interface. Roster omissions do not revoke access. Conflicting assignments require manual resolution. Bulk operations can partially complete, and the app has no centralized audit trail. Agree on revocation, retention, recovery, incident handling and documented access tests with IT before rollout.
+## 6. Capacity and release gate
 
-[Google Drive permissions](https://developers.google.com/workspace/drive/api/guides/manage-sharing) · [Google OAuth token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model)
+One local synthetic Excel test validated 10,000 student rows with 500 mentors. This is not a concurrent sign-in or production load test. The browser bundle defers Firebase loading until configured. An initial student view reads one assignment, two record documents and up to ten recent announcements. At 10,000 fresh sessions that could mean 130,000 document reads before security-rule reads and retries. A single new announcement can generate 10,000 additional listener reads. The design therefore needs a quota and budget review. Avoid simultaneous first-time account creation from the same campus IP without advance coordination with Firebase.
 
+Use isolated staging with approved synthetic identities. Measure browser sign-in, time to first usable dashboard, read/write delays, notice delivery, failed requests and quota responses. Warm up gradually at 100, 500, 1,000, 2,500, 5,000 and 10,000 sessions, pausing at each stage to review errors and costs. Test session expiry, reconnects, a notice while clients are active, saves, reassignment, bulk import conflicts and restore procedures. Set measurable release limits with IT. Do not promise production capacity until the target workload passes. Maintain monitoring, backups, audit logging, access reviews, schema validation and data retention controls before handling real academic records.
+
+[Firestore scaling](https://firebase.google.com/docs/firestore/real-time_queries_at_scale) · [Firestore quotas](https://firebase.google.com/docs/firestore/quotas) · [Authentication limits](https://firebase.google.com/docs/auth/limits) · [Security rules](https://firebase.google.com/docs/firestore/security/get-started)

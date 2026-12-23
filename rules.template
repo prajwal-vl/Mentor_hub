@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified() {
+   return request.auth != null && request.auth.token.email_verified == true
+     && request.auth.token.firebase.sign_in_provider == 'google.com';
+  }
+  function me() { return request.auth.token.email; }
+  function admin() { return verified() && me() == '__ADMIN__'; }
+  function studentDomain(id) { return id.split('@').size() == 2 && id.split('@')[1] in __STUDENT__ && id != '__ADMIN__'; }
+  function mentorDomain(id) { return id.split('@').size() == 2 && id.split('@')[1] in __MENTOR__ && id != '__ADMIN__'; }
+  function teacher() {
+   return verified() && mentorDomain(me()) && get(/databases/$(database)/documents/mentors/$(me())).data.active == true;
+  }
+  function enrolled(id) { return get(/databases/$(database)/documents/students/$(id)).data; }
+  function self(id) { return verified() && me() == id && studentDomain(id) && enrolled(id).active == true; }
+  function assigned(id) { return teacher() && enrolled(id).active == true && enrolled(id).mentor == me(); }
+  function newer() { return request.resource.data.revision == (request.method == 'create' ? 1 : resource.data.revision + 1); }
+  match /students/{id} {
+   allow get: if admin() || (verified() && me()==id && studentDomain(id)) || assigned(id);
+   allow list: if (admin() && request.query.limit <= 41) || (teacher() && request.query.limit <= 20 && resource.data.active == true && resource.data.mentor == me());
+   allow create,update: if admin() && studentDomain(id) && request.resource.data.email==id
+      && mentorDomain(request.resource.data.mentor) && request.resource.data.active is bool
+      && request.resource.data.current in [1,2,3,4,5,6,7,8]
+      && (request.method == 'create' || request.resource.data.idKey == resource.data.idKey);
+  }
+  match /registrations/{id} {
+   allow read: if admin();
+   allow create,update: if admin() && (request.method == 'create' || request.resource.data.email==resource.data.email);
+  }
+  match /mentors/{id} {
+   allow read: if admin() || (verified() && me()==id && mentorDomain(id));
+   allow create,update: if admin() && mentorDomain(id) && request.resource.data.email==id && request.resource.data.active is bool;
+  }
+  match /personal/{id} {
+   allow get: if self(id) || assigned(id);
+   allow create,update: if self(id) && newer() && request.resource.data.keys().hasOnly(['phone','dob','address','guardian','contact','interests','grades','entries','requests','messages','revision']);
+  }
+  match /faculty/{id} {
+   allow get: if self(id) || assigned(id);
+   allow create,update: if assigned(id) && newer() && request.resource.data.keys().hasOnly(['reviews','meetings','messages','revision']);
+  }
+  match /notices/{id} {
+   allow list: if request.query.limit<=10 && (admin() || (verified() && (self(me()) || teacher())));
+   allow create: if admin() && request.resource.data.keys().hasOnly(['text','created'])
+     && request.resource.data.created==request.time && request.resource.data.text is string
+     && request.resource.data.text.size()>0 && request.resource.data.text.size()<=2000;
+  }
+ }
+}
